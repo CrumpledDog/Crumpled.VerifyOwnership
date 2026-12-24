@@ -64,6 +64,19 @@ public class DnsVerificationControllerTests
         _entries.Received(1).SetEntries("google-dns", Arg.Is<IEnumerable<VerificationEntry>>(e => e.Single().PersonName == "Alice"));
     }
 
+    [Theory]
+    [InlineData(true, " note ", "note")]
+    [InlineData(true, " ", null)]
+    [InlineData(false, "note", null)]
+    public async Task Create_SendsACommentOnlyWhereSupported(bool supported, string comment, string? expected)
+    {
+        _provider.SupportsComments.Returns(supported);
+
+        await Sut().CreateDnsRecord("fake", "z1", "google", new() { Code = Token, PersonName = "Alice", Comment = comment }, default);
+
+        await _provider.Received(1).CreateRecordAsync("z1", Arg.Is<DnsRecordDraft>(d => d.Comment == expected), Arg.Any<CancellationToken>());
+    }
+
     [Fact]
     public async Task Create_AdoptsARecordThatIsAlreadyThere()
     {

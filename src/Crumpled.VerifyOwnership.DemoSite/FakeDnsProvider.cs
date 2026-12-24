@@ -27,6 +27,8 @@ public class FakeDnsProvider : IDnsProvider
 
     public bool IsConfigured => true;
 
+    public bool SupportsComments => true;
+
     public Task<IReadOnlyList<DnsZone>> GetZonesAsync(CancellationToken cancellationToken = default) =>
         Task.FromResult<IReadOnlyList<DnsZone>>([new DnsZone { Id = "com", Name = "example.com" }, new DnsZone { Id = "org", Name = "example.org" }]);
 
@@ -38,7 +40,7 @@ public class FakeDnsProvider : IDnsProvider
 
     public Task<DnsRecord> CreateRecordAsync(string zoneId, DnsRecordDraft record, CancellationToken cancellationToken = default)
     {
-        var created = new DnsRecord { Id = Guid.NewGuid().ToString("N"), Type = record.Type, Name = record.Name, Value = record.Value };
+        var created = new DnsRecord { Id = Guid.NewGuid().ToString("N"), Type = record.Type, Name = record.Name, Value = record.Value, Comment = record.Comment };
         _records[$"{zoneId}/{created.Id}"] = created;
         return Task.FromResult(created);
     }

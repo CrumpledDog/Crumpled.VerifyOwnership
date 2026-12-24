@@ -39,7 +39,13 @@ namespace Crumpled.VerifyOwnership.Controllers
         public DnsProvidersResponseModel DnsProviders() => new()
         {
             Providers = _providers
-                .Select(p => new DnsProviderModel { Key = p.Key, DisplayName = p.DisplayName, IsConfigured = p.IsConfigured })
+                .Select(p => new DnsProviderModel
+                {
+                    Key = p.Key,
+                    DisplayName = p.DisplayName,
+                    IsConfigured = p.IsConfigured,
+                    SupportsComments = p.SupportsComments,
+                })
                 .ToArray(),
         };
 
@@ -94,6 +100,7 @@ namespace Crumpled.VerifyOwnership.Controllers
                                 Value = x.record.Value,
                                 PersonName = saved?.PersonName,
                                 DateAdded = saved?.DateAdded,
+                                Comment = x.record.Comment,
                             };
                         })
                         .ToArray(),
@@ -128,7 +135,8 @@ namespace Crumpled.VerifyOwnership.Controllers
                 // A record someone already added by hand is adopted rather than duplicated.
                 if (!existing.Any(r => string.Equals(DnsVerificationRules.ReadCode(engine, r, zone.Name), code, StringComparison.Ordinal)))
                 {
-                    await provider.CreateRecordAsync(zone.Id, draft, cancellationToken);
+                    var comment = provider.SupportsComments && !string.IsNullOrWhiteSpace(model.Comment) ? model.Comment.Trim() : null;
+                    await provider.CreateRecordAsync(zone.Id, draft with { Comment = comment }, cancellationToken);
                 }
 
                 await SaveNameAsync(engine, NameId(zone.Name, code), model.PersonName.Trim(), cancellationToken);

@@ -128,6 +128,8 @@ export class CrumpledDnsRecordsElement extends UmbElementMixin(LitElement) {
     const personNameInput = this.shadowRoot?.querySelector<UUIInputElement>("#person-name");
     const code = (codeInput?.value as string)?.trim();
     const personName = (personNameInput?.value as string)?.trim();
+    const commentInput = this.shadowRoot?.querySelector<UUIInputElement>("#comment");
+    const comment = (commentInput?.value as string)?.trim() || null;
     if (!code || !personName || this._busy) {
       return;
     }
@@ -135,7 +137,7 @@ export class CrumpledDnsRecordsElement extends UmbElementMixin(LitElement) {
     this._busy = true;
     const { error } = await postDnsProvidersByProviderKeyZonesByZoneIdByEngineRecords({
       path: this.#path(),
-      body: { code, personName },
+      body: { code, personName, comment },
     });
     this._busy = false;
 
@@ -149,6 +151,9 @@ export class CrumpledDnsRecordsElement extends UmbElementMixin(LitElement) {
     }
     if (personNameInput) {
       personNameInput.value = "";
+    }
+    if (commentInput) {
+      commentInput.value = "";
     }
     this.#notify("positive", "Added", "The DNS record is in place. It can take a few minutes to be visible.");
     await this.#selectZone(this._zoneId);
@@ -224,7 +229,13 @@ export class CrumpledDnsRecordsElement extends UmbElementMixin(LitElement) {
           (record) => html`
             <uui-ref-node
               name=${record.personName ?? "Added outside Umbraco"}
-              detail="${record.code}${record.dateAdded ? ` · added ${new Date(record.dateAdded).toLocaleDateString()}` : ""}"
+              detail=${[
+                record.code,
+                record.dateAdded ? `added ${new Date(record.dateAdded).toLocaleDateString()}` : "",
+                record.comment ?? "",
+              ]
+                .filter(Boolean)
+                .join(" · ")}
             >
               <uui-action-bar slot="actions">
                 <uui-button label="Remove" color="danger" ?disabled=${this._busy} @click=${() => this.#onRemove(record)}></uui-button>
@@ -237,6 +248,9 @@ export class CrumpledDnsRecordsElement extends UmbElementMixin(LitElement) {
       <div class="row">
         <uui-input id="code" placeholder=${TEXT[this.engine].placeholder} label="Verification code"></uui-input>
         <uui-input id="person-name" placeholder="e.g. Jane Doe" label="Person name"></uui-input>
+        ${this.providers.find((p) => p.key === this._providerKey)?.supportsComments
+          ? html`<uui-input id="comment" placeholder="Comment (optional)" label="Record comment" maxlength="100"></uui-input>`
+          : nothing}
         <uui-button look="primary" color="positive" label="Add" ?disabled=${this._busy} @click=${this.#onAdd}>Add</uui-button>
       </div>
     `;

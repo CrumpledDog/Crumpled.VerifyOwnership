@@ -14,6 +14,8 @@ namespace Crumpled.VerifyOwnership.ViewModels
         public required string DisplayName { get; init; }
 
         public required bool IsConfigured { get; init; }
+
+        public required bool SupportsComments { get; init; }
     }
 
     public class DnsZonesResponseModel
@@ -48,6 +50,9 @@ namespace Crumpled.VerifyOwnership.ViewModels
         public string? PersonName { get; init; }
 
         public DateTimeOffset? DateAdded { get; init; }
+
+        /// <summary>The note stored with the record, if the provider supports them.</summary>
+        public string? Comment { get; init; }
     }
 
     public class DnsVerificationRecordRequestModel
@@ -59,5 +64,9 @@ namespace Crumpled.VerifyOwnership.ViewModels
         [Required(AllowEmptyStrings = false)]
         [StringLength(200)]
         public required string PersonName { get; init; }
+
+        /// <summary>Stored with the record when the provider supports comments, otherwise ignored.</summary>
+        [StringLength(100)]
+        public string? Comment { get; init; }
     }
 }
