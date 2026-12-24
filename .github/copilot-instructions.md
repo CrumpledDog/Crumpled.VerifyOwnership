@@ -83,6 +83,9 @@ section. Providers implement `IDnsProvider` from `Crumpled.VerifyOwnership.Dns.A
 own versions. Never add a provider to this repository. The DemoSite has an in-memory one
 (`Demo:FakeDnsProvider`). The Abstractions version is pinned in `Directory.Packages.props` on each line.
 
+While Abstractions is a prerelease it is only on GitHub Packages (`https://nuget.pkg.github.com/CrumpledDog/index.json`),
+so restoring locally needs that source configured with a token that has `read:packages`.
+
 ## Formatting
 
 `dotnet format --verify-no-changes` must pass in CI. Run `dotnet format` before committing.
