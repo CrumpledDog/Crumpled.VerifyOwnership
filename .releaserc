@@ -1,8 +1,8 @@
 {
   "branches": [
-    "release/v2",
-    { "name": "beta/v2", "prerelease": "beta" },
-    { "name": "develop/v2", "prerelease": "alpha" }
+    "release/v3",
+    { "name": "beta/v3", "prerelease": "beta" },
+    { "name": "develop/v3", "prerelease": "alpha" }
   ],
   "tagFormat": "v${version}",
   "plugins": [
