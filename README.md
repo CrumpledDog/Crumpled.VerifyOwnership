@@ -116,7 +116,8 @@ Each Umbraco major has its own package version line, so pick the one that matche
 | Package version | Umbraco CMS | Branch |
 |---|---|---|
 | `1.x` | 17 (`>= 17.8.3, < 18.0.0`) | `release/v1` |
-| `2.x` | 18 (`>= 18.2.1, < 19.0.0`) | `release/v2` |
+| `2.x` | 18 (`>= 18.3.3, < 19.0.0`) | `release/v2` |
+| `3.x` | 19 (`>= 19.0.0, < 20.0.0`) | `release/v3` |
 
 ```bash
 # Umbraco 17
@@ -124,9 +125,12 @@ dotnet add package Crumpled.VerifyOwnership --version "1.*"
 
 # Umbraco 18
 dotnet add package Crumpled.VerifyOwnership --version "2.*"
+
+# Umbraco 19
+dotnet add package Crumpled.VerifyOwnership --version "3.*"
 ```
 
-Both lines get the same features and fixes; the `2.x` line is `1.x` rebuilt against Umbraco 18.
+All lines get the same features and fixes; `2.x` and `3.x` are `1.x` rebuilt against Umbraco 18 and 19.
 
 ## Contributing
 
