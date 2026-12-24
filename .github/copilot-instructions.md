@@ -15,6 +15,10 @@ touched `Client/src/**` (`npm run generate-client && npm run build` against a ru
 Always push `develop/v1` before `develop/v2`, and validate any edited workflow YAML with a parser before pushing —
 a malformed `.github/workflows/*.yml` is rejected outright and silently skips CI on every branch it reaches.
 
+Commit messages drive the version. **Never start a line of a commit body with the words `BREAKING CHANGE`** unless
+the change is genuinely breaking: the parser treats any such line (colon or not) as a breaking note, which forces a
+major release on that branch and can only be undone by rewording and force-pushing.
+
 ## Repo shape
 
 ```
@@ -37,7 +41,8 @@ never cherry-pick. Work on v2 in its own git worktree (`../Crumpled.VerifyOwners
 branches in the v1 clone, so `node_modules`, `bin`/`obj` and the local SQLite database never mix between majors.
 Run `git config merge.ours.driver true` once per clone/worktree. See CONTRIBUTING.md's "Umbraco 17/18 branch
 lines" section for the full workflow and which files are marked `merge=ours` in `.gitattributes`
-(`Directory.Packages.props`, `Directory.Build.props`, `.releaserc`, `Client/package.json` + lockfile).
+(`Directory.Packages.props`, `Directory.Build.props`, `global.json`, `.releaserc`, `openapi-route.txt`,
+`Client/package.json` + lockfile). `<TargetFramework>` lives in `Directory.Build.props`, not in the project files.
 
 `.github/workflows/*.yml` are **shared**, not `merge=ours` — change them on `develop/v1` and merge forward, and
 keep anything that touches an Umbraco-version-specific URL working on both majors (e.g. the health check polls
@@ -52,6 +57,13 @@ Controllers/Middleware/Services/Options is version-agnostic and merges cleanly a
 ## Formatting
 
 `dotnet format --verify-no-changes` must pass in CI. Run `dotnet format` before committing.
+
+## Settings schema
+
+The package's `Crumpled:VerifyOwnership` options are described in
+`src/Crumpled.VerifyOwnership/appsettings-schema.Crumpled.VerifyOwnership.json` (shipped in the nupkg and registered
+through `buildTransitive/`, so consuming sites get appsettings IntelliSense). Whenever you add, rename or remove an
+option, update that file in the same change.
 
 ## API changes & codegen
 

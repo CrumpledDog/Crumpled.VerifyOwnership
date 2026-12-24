@@ -141,13 +141,13 @@ Things to know:
 - Each worktree has its own `bin`/`obj`, `node_modules` and local SQLite database (`umbraco/Data`), so they never
   interfere with each other. Open each folder in its own editor window.
 - Both DemoSites use `https://localhost:44499`, so run one at a time (or start the second with `--urls`).
-- The `merge=ours` files (`Directory.*.props`, `.releaserc`, `openapi-route.txt`, `Client/package.json` + lockfile) keep each branch's own
+- The `merge=ours` files (`Directory.*.props`, `global.json`, `.releaserc`, `openapi-route.txt`, `Client/package.json` + lockfile) keep each branch's own
   version during a merge. If you change one of them deliberately (for example a new `.releaserc` rule), apply the
   change on **both** branches by hand - the merge will not carry it across.
 
 A handful of files are intended to always diverge between the two branch lines (see `/.gitattributes`
 `merge=ours` entries): `Directory.Packages.props` (the `Umbraco.Cms.*` package version pins),
-`Directory.Build.props` (`<UmbracoTargetMajor>`), `.releaserc` (each branch line's own semantic-release
+`Directory.Build.props` (`<UmbracoTargetMajor>` and `<TargetFramework>`), `global.json` (the .NET SDK), `.releaserc` (each branch line's own semantic-release
 config), `openapi-route.txt` (the OpenAPI discovery route - Umbraco 17 exposes it at
 `/umbraco/swagger/<name>/swagger.json`, Umbraco 18 at `/umbraco/openapi/<name>.json`; `generate-openapi.js` reads it), and
 `Client/package.json`/`package-lock.json` (the `@umbraco-cms/backoffice` version pin). Run
@@ -169,3 +169,7 @@ Format: `<type>[optional scope]: <description>`
 
 Common types: `feat` (minor bump), `fix` (patch bump), `chore`/`refactor`/`style`/`test`/`build`/`ci`/`docs`/`perf`/`deps`
 (patch bump). A `BREAKING CHANGE:` footer (or `!` after the type) triggers a major bump.
+
+**Never start a line of a commit body with the words `BREAKING CHANGE`** unless the change really is breaking. The
+parser treats *any* line beginning `BREAKING CHANGE` (with or without a colon) as a breaking-change note, so even a
+sentence about such footers forces a major release. Mention it mid-sentence or in the subject instead.
