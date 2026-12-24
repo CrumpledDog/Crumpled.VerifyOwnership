@@ -5,7 +5,7 @@ using Umbraco.Cms.Core.DependencyInjection;
 
 namespace Crumpled.VerifyOwnership.Composers;
 
-// Umbraco 18 (native OpenApi) document registration. See OpenApiRegistration.Umbraco17.cs for the Umbraco 17
+// Umbraco 18 and later (native OpenApi) document registration. See OpenApiRegistration.Umbraco17.cs for the Umbraco 17
 // (Swashbuckle) equivalent - the .csproj conditionally compiles only one of the two based on
 // $(UmbracoTargetMajor) from the repo-root Directory.Build.props.
 public class CrumpledVerifyOwnershipOpenApiComposer : IComposer

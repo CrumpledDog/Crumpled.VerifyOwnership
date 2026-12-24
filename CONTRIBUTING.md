@@ -31,6 +31,7 @@ This project uses Git Flow with version-specific branches, one pair per supporte
 - **`beta/v1`** - Beta releases (protected, created only once actually needed)
 - **`develop/v2`** / **`release/v2`** - The Umbraco 18 line, package `2.x`. Merge-only: see
   "Umbraco 17/18 branch lines" below
+- **`develop/v3`** / **`release/v3`** - The Umbraco 19 line (.NET 11), package `3.x`. Merge-only, like v2
 
 ### Supporting Branches
 
@@ -63,6 +64,10 @@ git push -u origin feature/v1/my-new-feature
 ```
 
 ### Umbraco 17/18 branch lines (v1/v2) and git worktrees
+
+The `develop/v3` line (Umbraco 19) works exactly like `develop/v2` as described here: its own worktree
+(`../Crumpled.VerifyOwnership-v3`), `git config merge.ours.driver true`, and `git merge develop/v1` after every
+change on v1. It builds with the .NET 11 SDK.
 
 This repo supports two Umbraco CMS majors from parallel branch lines:
 
@@ -154,7 +159,7 @@ config), `openapi-route.txt` (the OpenAPI discovery route - Umbraco 17 exposes i
 `git config merge.ours.driver true` once per clone/worktree for this to take effect. The one genuine
 code-level difference between the two majors -
 OpenAPI document registration (Umbraco 17 uses Swashbuckle, Umbraco 18 uses ASP.NET Core's native OpenAPI) -
-is isolated into `Composers/OpenApiRegistration.Umbraco17.cs`/`.Umbraco18.cs`, both present in the source
+is isolated into `Composers/OpenApiRegistration.Umbraco17.cs`/`.Umbraco18Plus.cs`, both present in the source
 tree on both branches but conditionally excluded from compilation via `$(UmbracoTargetMajor)` in the
 `.csproj`. If a merge from `develop/v1` into `develop/v2` hits a genuine breaking-API conflict elsewhere
 (not just a version-range bump), resolve it file-by-file rather than introducing more conditional

@@ -3,7 +3,11 @@
 Google Search Console site-ownership verification for Umbraco. See [README.md](../README.md) for the
 feature overview and [CONTRIBUTING.md](../CONTRIBUTING.md) for the full branching strategy.
 
-## Cross-Branch Workflow (v1 → v2) — Check This Every Time
+## Cross-Branch Workflow (v1 → v2 and v3) — Check This Every Time
+
+There are three lines: `develop/v1` (Umbraco 17), `develop/v2` (Umbraco 18) and `develop/v3` (Umbraco 19, worktree
+`../Crumpled.VerifyOwnership-v3`). Everything below about `develop/v2` applies to `develop/v3` too: merge
+`develop/v1` into both.
 
 **Whenever you commit and push a change to `develop/v1`, before considering the task complete: stop and decide
 whether it also belongs on `develop/v2`.** The default answer is yes — nearly everything is shared code, docs,
@@ -33,7 +37,7 @@ tests/
 Single packable project, generated from Umbraco's own `umbraco-extension` dotnet template (not a
 hand-rolled Core/Client split) - the Client folder lives inside the same `.csproj`, not a separate one.
 
-## Two Umbraco majors, one repo
+## One repo, several Umbraco majors
 
 `develop/v1`/`release/v1` (Umbraco 17, package `1.x`) is where all development happens. `develop/v2`/`release/v2`
 (Umbraco 18, package `2.x`) only ever receives merges *from* v1 — never branch features directly against v2,
@@ -50,7 +54,7 @@ both `/umbraco/swagger/<name>/swagger.json` and `/umbraco/openapi/<name>.json`).
 a `BREAKING CHANGE:` footer so semantic-release starts it at 2.0.0 rather than continuing 1.x.
 
 The one genuine code-level difference between majors (Swashbuckle vs native OpenAPI document registration)
-lives in `Composers/OpenApiRegistration.Umbraco17.cs`/`.Umbraco18.cs`, conditionally compiled via
+lives in `Composers/OpenApiRegistration.Umbraco17.cs`/`.Umbraco18Plus.cs`, conditionally compiled via
 `$(UmbracoTargetMajor)` from the repo-root `Directory.Build.props`. Everything else in the Composer/
 Controllers/Middleware/Services/Options is version-agnostic and merges cleanly across the two branches.
 
