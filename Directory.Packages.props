@@ -21,6 +21,8 @@
     <PackageVersion Include="Umbraco.Cms.Web.Website" Version="[18.3.3,19.0.0)" />
     <PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="10.0.16" />
     <PackageVersion Include="Microsoft.ICU.ICU4C.Runtime" Version="72.1.0.3" />
+    <!-- Raise the lower bound to 1.0.0 once that is released: a stable pack can't depend on a prerelease (NU5104). -->
+    <PackageVersion Include="Crumpled.VerifyOwnership.Dns.Abstractions" Version="[1.0.0-alpha.1,2.0.0)" />
   </ItemGroup>
   <ItemGroup>
     <PackageVersion Include="Microsoft.SourceLink.GitHub" Version="10.0.405" />

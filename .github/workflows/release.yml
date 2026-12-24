@@ -104,6 +104,7 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: read
+      packages: read
     steps:
     - uses: actions/checkout@v5
       with:
@@ -112,6 +113,11 @@ jobs:
     - uses: actions/setup-dotnet@v5
       with:
         dotnet-version: ${{ env.DOTNET_VERSION }}
+
+    # Temporary: the DNS contract package is only on GitHub Packages while it is a prerelease. Remove this, the
+    # packages permission and the source mapping entry once a beta or stable version is on nuget.org.
+    - name: Add GitHub Packages Source
+      run: dotnet nuget add source --username USERNAME --password ${{ secrets.GITHUB_TOKEN }} --store-password-in-clear-text --name crumpled-github "https://nuget.pkg.github.com/CrumpledDog/index.json"
 
     # This package was generated without a Client/ (backoffice UI) - all these steps self-skip via
     # this hashFiles guard rather than the workflow needing two variants.
@@ -240,12 +246,20 @@ jobs:
     if: ${{ github.actor != 'nektos/act' }}
     needs: [setup, build]
     timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: read
     steps:
     - uses: actions/checkout@v5
 
     - uses: actions/setup-dotnet@v5
       with:
         dotnet-version: ${{ env.DOTNET_VERSION }}
+
+    # Temporary: the DNS contract package is only on GitHub Packages while it is a prerelease. Remove this, the
+    # packages permission and the source mapping entry once a beta or stable version is on nuget.org.
+    - name: Add GitHub Packages Source
+      run: dotnet nuget add source --username USERNAME --password ${{ secrets.GITHUB_TOKEN }} --store-password-in-clear-text --name crumpled-github "https://nuget.pkg.github.com/CrumpledDog/index.json"
 
     - name: Cache NuGet
       uses: actions/cache@v6
@@ -285,6 +299,10 @@ jobs:
             </packageSource>
             <packageSource key="nuget.org">
               <package pattern="*" />
+            </packageSource>
+            <!-- released from its own repository; the longer pattern wins over LocalPackages' -->
+            <packageSource key="crumpled-github">
+              <package pattern="Crumpled.VerifyOwnership.Dns.*" />
             </packageSource>
           </packageSourceMapping>
         </configuration>
