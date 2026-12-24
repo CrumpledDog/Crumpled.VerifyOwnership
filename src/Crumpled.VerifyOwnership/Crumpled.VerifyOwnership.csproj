@@ -40,6 +40,8 @@
     <PackageReference Include="Umbraco.Cms.Web.Common" />
     <PackageReference Include="Umbraco.Cms.Web.Website" />
     <PackageReference Include="Microsoft.SourceLink.GitHub" PrivateAssets="All" />
+    <!-- The contract DNS providers implement. Providers are separate packages with their own versions. -->
+    <PackageReference Include="Crumpled.VerifyOwnership.Dns.Abstractions" />
 
     <!--
       Microsoft.AspNetCore.OpenApi is available transitively from the Umbraco packages above, but we take a
