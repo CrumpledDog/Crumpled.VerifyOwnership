@@ -136,6 +136,9 @@ All lines get the same features and fixes; `2.x` and `3.x` are `1.x` rebuilt aga
 
 See [CONTRIBUTING.md](https://github.com/CrumpledDog/Crumpled.VerifyOwnership/blob/develop/v1/CONTRIBUTING.md) for the branching strategy and formatting requirements.
 
+Changes are made against `develop/v1` (Umbraco 17) only, and must then be merged forward to **both** `develop/v2`
+(Umbraco 18) and `develop/v3` (Umbraco 19).
+
 ## License
 
 [MIT](https://github.com/CrumpledDog/Crumpled.VerifyOwnership/blob/develop/v1/LICENSE)
