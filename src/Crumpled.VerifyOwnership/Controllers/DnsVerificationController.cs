@@ -98,9 +98,8 @@ namespace Crumpled.VerifyOwnership.Controllers
                                 Code = x.code!,
                                 Name = x.record.Name,
                                 Value = x.record.Value,
-                                PersonName = saved?.PersonName,
-                                DateAdded = saved?.DateAdded,
-                                Comment = x.record.Comment,
+                                PersonName = x.record.Comment ?? saved?.PersonName,
+                                DateAdded = x.record.CreatedOn ?? saved?.DateAdded,
                             };
                         })
                         .ToArray(),
@@ -132,14 +131,23 @@ namespace Crumpled.VerifyOwnership.Controllers
                 var code = DnsVerificationRules.ReadCode(engine, ToRecord(draft), zone.Name)!;
                 var existing = await provider.GetRecordsAsync(zone.Id, type, cancellationToken);
 
-                // A record someone already added by hand is adopted rather than duplicated.
-                if (!existing.Any(r => string.Equals(DnsVerificationRules.ReadCode(engine, r, zone.Name), code, StringComparison.Ordinal)))
+                var personName = model.PersonName.Trim();
+                var record = existing.FirstOrDefault(r => string.Equals(DnsVerificationRules.ReadCode(engine, r, zone.Name), code, StringComparison.Ordinal));
+                bool nameIsOnRecord;
+
+                if (record is null)
                 {
-                    var comment = provider.SupportsComments && !string.IsNullOrWhiteSpace(model.Comment) ? model.Comment.Trim() : null;
-                    await provider.CreateRecordAsync(zone.Id, draft with { Comment = comment }, cancellationToken);
+                    nameIsOnRecord = provider.SupportsComments;
+                    await provider.CreateRecordAsync(zone.Id, draft with { Comment = nameIsOnRecord ? personName : null }, cancellationToken);
+                }
+                else
+                {
+                    // A record someone already added by hand is adopted rather than duplicated, comment and all.
+                    nameIsOnRecord = record.Comment is not null;
                 }
 
-                await SaveNameAsync(engine, NameId(zone.Name, code), model.PersonName.Trim(), cancellationToken);
+                // The name is only kept in Umbraco when the record can't carry it.
+                await SaveNameAsync(engine, NameId(zone.Name, code), nameIsOnRecord ? null : personName, cancellationToken);
                 return Ok();
             });
 

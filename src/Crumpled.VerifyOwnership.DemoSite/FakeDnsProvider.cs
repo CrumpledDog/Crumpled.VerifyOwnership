@@ -40,7 +40,7 @@ public class FakeDnsProvider : IDnsProvider
 
     public Task<DnsRecord> CreateRecordAsync(string zoneId, DnsRecordDraft record, CancellationToken cancellationToken = default)
     {
-        var created = new DnsRecord { Id = Guid.NewGuid().ToString("N"), Type = record.Type, Name = record.Name, Value = record.Value, Comment = record.Comment };
+        var created = new DnsRecord { Id = Guid.NewGuid().ToString("N"), Type = record.Type, Name = record.Name, Value = record.Value, Comment = record.Comment, CreatedOn = DateTimeOffset.UtcNow };
         _records[$"{zoneId}/{created.Id}"] = created;
         return Task.FromResult(created);
     }

@@ -46,13 +46,10 @@ namespace Crumpled.VerifyOwnership.ViewModels
 
         public required string Value { get; init; }
 
-        /// <summary>Who the code belongs to, or null for a record that wasn't added from the backoffice.</summary>
+        /// <summary>Who the code belongs to: the record's comment, or the name stored in Umbraco. Null if neither.</summary>
         public string? PersonName { get; init; }
 
         public DateTimeOffset? DateAdded { get; init; }
-
-        /// <summary>The note stored with the record, if the provider supports them.</summary>
-        public string? Comment { get; init; }
     }
 
     public class DnsVerificationRecordRequestModel
@@ -62,11 +59,7 @@ namespace Crumpled.VerifyOwnership.ViewModels
         public required string Code { get; init; }
 
         [Required(AllowEmptyStrings = false)]
-        [StringLength(200)]
+        [StringLength(100)] // the longest record comment DNS hosts commonly accept
         public required string PersonName { get; init; }
-
-        /// <summary>Stored with the record when the provider supports comments, otherwise ignored.</summary>
-        [StringLength(100)]
-        public string? Comment { get; init; }
     }
 }

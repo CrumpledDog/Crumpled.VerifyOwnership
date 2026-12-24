@@ -135,7 +135,8 @@ All lines get the same features and fixes; `2.x` and `3.x` are `1.x` rebuilt aga
 ## DNS verification
 
 A Google **Domain** property can only be verified through DNS. Install a DNS provider package and the dashboard
-gains a DNS section for Google (a TXT record) and Bing (a CNAME record), where records can be added and removed:
+gains a DNS section for Google (a TXT record) and Bing (a CNAME record), where records can be added and removed. The person's name is written to the record's comment where the DNS host supports
+comments, and kept in Umbraco otherwise:
 
 ```bash
 dotnet add package Crumpled.VerifyOwnership.Dns.Cloudflare
