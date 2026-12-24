@@ -183,7 +183,7 @@ jobs:
       uses: actions/cache@v6
       with:
         path: ${{ env.PATH_TO_CLIENT }}/src/api
-        key: codegen-${{ github.ref_name }}-${{ hashFiles('src/Crumpled.VerifyOwnership/Client/src/**', 'src/Crumpled.VerifyOwnership/Client/public/**', 'src/Crumpled.VerifyOwnership/Client/scripts/**', 'src/Crumpled.VerifyOwnership/Client/package-lock.json', 'src/Crumpled.VerifyOwnership/Controllers/**', 'src/Crumpled.VerifyOwnership/Composers/**', 'src/Crumpled.VerifyOwnership/Constants.cs', 'Directory.Packages.props', 'Directory.Build.props', 'openapi-route.txt') }}
+        key: codegen-${{ github.ref_name }}-${{ hashFiles('src/Crumpled.VerifyOwnership/Client/src/**', 'src/Crumpled.VerifyOwnership/Client/public/**', 'src/Crumpled.VerifyOwnership/Client/scripts/**', 'src/Crumpled.VerifyOwnership/Client/package-lock.json', 'src/Crumpled.VerifyOwnership/Controllers/**', 'src/Crumpled.VerifyOwnership/ViewModels/**', 'src/Crumpled.VerifyOwnership/Composers/**', 'src/Crumpled.VerifyOwnership/Constants.cs', 'Directory.Packages.props', 'Directory.Build.props', 'openapi-route.txt') }}
 
     - name: Update Version Files
       id: update-version
@@ -507,8 +507,16 @@ jobs:
           output: 'trivy-results.sarif'
           severity: 'CRITICAL,HIGH'
 
-      # SARIF upload to GitHub code scanning is free on public repos only (private repos need
-      # GitHub Advanced Security), so private packages just get the findings in this job's log.
+      # Trivy writes its findings to the SARIF file, not the job log, so keep the file as an artifact: the code
+      # scanning upload below is allowed to fail (and is unavailable on private repos without Advanced Security).
+      - name: Keep the Trivy report
+        uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: trivy-results
+          path: trivy-results.sarif
+          if-no-files-found: ignore
+
       - name: Upload Trivy results to GitHub Security tab
         uses: github/codeql-action/upload-sarif@v4
         if: always() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
