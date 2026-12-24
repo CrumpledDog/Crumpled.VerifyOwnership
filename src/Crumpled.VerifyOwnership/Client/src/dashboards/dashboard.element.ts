@@ -2,83 +2,29 @@ import {
   LitElement,
   css,
   html,
+  nothing,
   customElement,
   state,
 } from "@umbraco-cms/backoffice/external/lit";
 import { UmbElementMixin } from "@umbraco-cms/backoffice/element-api";
 import { UUIInputElement } from "@umbraco-cms/backoffice/external/uui";
 import { UMB_NOTIFICATION_CONTEXT } from "@umbraco-cms/backoffice/notification";
-import { getGoogleEntries, putGoogleEntries, getBingEntries, putBingEntries } from "../api/index.js";
+import {
+  getGoogleEntries,
+  putGoogleEntries,
+  getBingEntries,
+  putBingEntries,
+  getDnsProviders,
+  type DnsProviderModel,
+} from "../api/index.js";
+import { describeErrorForConsole, extractErrorMessage } from "./errors.js";
+import "./dns-records.element.js";
 
 interface VerificationEntry {
   id: string;
   personName: string;
   dateAdded: string;
   lastRequestedAt?: string | null;
-}
-
-interface ProblemDetailsLike {
-  title?: unknown;
-  detail?: unknown;
-  errors?: unknown;
-}
-
-// A single validation-error entry might be a plain string (the classic ASP.NET Core
-// ValidationProblemDetails shape, Record<string, string[]>) or an object with the message under some other
-// property name - never assume, and never let an object reach the notification UI as-is (that's how you
-// get a literal "[object Object]" rendered to the user).
-function toMessageText(value: unknown): string | null {
-  if (typeof value === "string" && value.length > 0) {
-    return value;
-  }
-  if (value && typeof value === "object") {
-    const obj = value as Record<string, unknown>;
-    for (const key of ["errorMessage", "message", "detail", "title"]) {
-      if (typeof obj[key] === "string" && obj[key]) {
-        return obj[key] as string;
-      }
-    }
-  }
-  return null;
-}
-
-// ASP.NET Core's [ApiController] returns a validation-problem body on a 400 (e.g. a code that fails the id
-// format regex) - the generated client types this as `unknown` since Swashbuckle doesn't declare a schema
-// for it, so pull out the actual per-field validation messages when present rather than showing a generic
-// "failed to save" with no explanation of why. Logged to the console too, so the raw shape is inspectable
-// if this ever needs adjusting for a body shape not already handled here.
-function describeErrorForConsole(error: unknown): string {
-  if (error instanceof Error) {
-    return `${error.name}: ${error.message}`;
-  }
-  try {
-    return JSON.stringify(error, null, 2) ?? String(error);
-  } catch {
-    return String(error);
-  }
-}
-
-function extractErrorMessage(error: unknown, fallback: string): string {
-  console.error("Crumpled.VerifyOwnership: save failed ->", describeErrorForConsole(error));
-
-  if (error && typeof error === "object") {
-    const problem = error as ProblemDetailsLike;
-
-    if (problem.errors && typeof problem.errors === "object") {
-      const rawEntries = Array.isArray(problem.errors) ? problem.errors : Object.values(problem.errors);
-      const messages = rawEntries.flat().map(toMessageText).filter((message): message is string => message !== null);
-      if (messages.length > 0) {
-        return messages.join(" ");
-      }
-    }
-
-    const detailOrTitle = toMessageText(problem.detail) ?? toMessageText(problem.title);
-    if (detailOrTitle) {
-      return detailOrTitle;
-    }
-  }
-
-  return fallback;
 }
 
 const GOOGLE_ICON = html`
@@ -116,6 +62,10 @@ export class CrumpledVerifyOwnershipDashboardElement extends UmbElementMixin(Lit
   @state()
   private _loading = true;
 
+  // Empty unless a DNS provider package is installed, in which case the DNS parts of the dashboard appear.
+  @state()
+  private _dnsProviders: DnsProviderModel[] = [];
+
   #notificationContext?: typeof UMB_NOTIFICATION_CONTEXT.TYPE;
 
   constructor() {
@@ -126,6 +76,26 @@ export class CrumpledVerifyOwnershipDashboardElement extends UmbElementMixin(Lit
     });
 
     this.#load();
+    this.#loadDnsProviders();
+  }
+
+  async #loadDnsProviders() {
+    const { data, error } = await getDnsProviders();
+    if (!error && data) {
+      this._dnsProviders = [...data.providers];
+    }
+  }
+
+  #renderMethodHeading(text: string) {
+    return this._dnsProviders.length ? html`<h4>${text}</h4>` : nothing;
+  }
+
+  #renderDns(engine: "google" | "bing", heading: string) {
+    return this._dnsProviders.length
+      ? html`<hr />
+          <h4>${heading}</h4>
+          <crumpled-dns-records engine=${engine} .providers=${this._dnsProviders}></crumpled-dns-records>`
+      : nothing;
   }
 
   async #load() {
@@ -288,6 +258,7 @@ export class CrumpledVerifyOwnershipDashboardElement extends UmbElementMixin(Lit
     return html`
       <uui-box>
         <div slot="headline" class="section-headline">${GOOGLE_ICON}<span>Google Site Verification</span></div>
+        ${this.#renderMethodHeading("URL prefix property - HTML file")}
         <p>
           Each entry below is served automatically at
           <code>/google&lt;id&gt;.html</code> for Google Search Console's
@@ -314,10 +285,12 @@ export class CrumpledVerifyOwnershipDashboardElement extends UmbElementMixin(Lit
                 <uui-button look="primary" color="positive" label="Add" @click=${this.#onAddGoogle}>Add</uui-button>
               </div>
             `}
+        ${this.#renderDns("google", "Domain property - DNS")}
       </uui-box>
 
       <uui-box>
         <div slot="headline" class="section-headline">${BING_ICON}<span>Bing Site Verification</span></div>
+        ${this.#renderMethodHeading("XML file")}
         <p>
           Every entry below is served together in one shared file at
           <code>/BingSiteAuth.xml</code> for Bing Webmaster Tools' XML-file
@@ -347,6 +320,7 @@ export class CrumpledVerifyOwnershipDashboardElement extends UmbElementMixin(Lit
                 <uui-button look="primary" color="positive" label="Add" @click=${this.#onAddBing}>Add</uui-button>
               </div>
             `}
+        ${this.#renderDns("bing", "DNS (CNAME)")}
       </uui-box>
     `;
   }
@@ -360,6 +334,16 @@ export class CrumpledVerifyOwnershipDashboardElement extends UmbElementMixin(Lit
 
       uui-box + uui-box {
         margin-top: var(--uui-size-layout-1);
+      }
+
+      h4 {
+        margin: 0 0 var(--uui-size-space-3);
+      }
+
+      hr {
+        border: 0;
+        border-top: 1px solid var(--uui-color-border);
+        margin: var(--uui-size-space-5) 0;
       }
 
       .section-headline {
