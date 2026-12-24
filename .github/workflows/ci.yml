@@ -394,6 +394,8 @@ jobs:
             </packageSource>
             <packageSource key="nuget.org">
               <package pattern="*" />
+              <!-- released from its own repository; the longer pattern wins over the one above -->
+              <package pattern="Crumpled.VerifyOwnership.Dns.*" />
             </packageSource>
           </packageSourceMapping>
         </configuration>

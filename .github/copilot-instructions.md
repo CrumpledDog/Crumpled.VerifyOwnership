@@ -74,6 +74,15 @@ lives in `Composers/OpenApiRegistration.Umbraco17.cs`/`.Umbraco18Plus.cs`, condi
 `$(UmbracoTargetMajor)` from the repo-root `Directory.Build.props`. Everything else in the Composer/
 Controllers/Middleware/Services/Options is version-agnostic and merges cleanly across the branches.
 
+## DNS verification
+
+`DnsVerification/` decides what a verification record looks like for each search engine;
+`DnsVerificationController` only ever lists, creates or deletes records of those shapes, and needs the Settings
+section. Providers implement `IDnsProvider` from `Crumpled.VerifyOwnership.Dns.Abstractions` and live in the
+[Crumpled.VerifyOwnership.Dns](https://github.com/CrumpledDog/Crumpled.VerifyOwnership.Dns) repository, with their
+own versions. Never add a provider to this repository. The DemoSite has an in-memory one
+(`Demo:FakeDnsProvider`). The Abstractions version is pinned in `Directory.Packages.props` on each line.
+
 ## Formatting
 
 `dotnet format --verify-no-changes` must pass in CI. Run `dotnet format` before committing.

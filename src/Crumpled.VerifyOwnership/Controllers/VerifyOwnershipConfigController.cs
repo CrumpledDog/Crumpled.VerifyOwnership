@@ -2,12 +2,15 @@ using Asp.Versioning;
 using Crumpled.VerifyOwnership.Models;
 using Crumpled.VerifyOwnership.Services;
 using Crumpled.VerifyOwnership.ViewModels;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Umbraco.Cms.Web.Common.Authorization;
 
 namespace Crumpled.VerifyOwnership.Controllers
 {
     [ApiVersion("1.0")]
+    [Authorize(Policy = AuthorizationPolicies.SectionAccessContent)]
     [ApiExplorerSettings(GroupName = "Crumpled.VerifyOwnership")]
     public class VerifyOwnershipConfigController : CrumpledVerifyOwnershipApiControllerBase
     {

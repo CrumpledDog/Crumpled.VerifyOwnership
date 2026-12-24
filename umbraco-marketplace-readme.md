@@ -132,6 +132,20 @@ dotnet add package Crumpled.VerifyOwnership --version "3.*"
 
 All lines get the same features and fixes; `2.x` and `3.x` are `1.x` rebuilt against Umbraco 18 and 19.
 
+## DNS verification
+
+A Google **Domain** property can only be verified through DNS. Install a DNS provider package and the dashboard
+gains a DNS section for Google (a TXT record) and Bing (a CNAME record), where records can be added and removed:
+
+```bash
+dotnet add package Crumpled.VerifyOwnership.Dns.Cloudflare
+```
+
+Providers are released separately from this package and have their own setup and versions: see
+[Crumpled.VerifyOwnership.Dns](https://github.com/CrumpledDog/Crumpled.VerifyOwnership.Dns). Without a provider the
+dashboard is unchanged. Changing DNS needs access to the Settings section, and only verification records can be
+listed or deleted.
+
 ## Contributing
 
 See [CONTRIBUTING.md](https://github.com/CrumpledDog/Crumpled.VerifyOwnership/blob/develop/v1/CONTRIBUTING.md) for the branching strategy and formatting requirements.
