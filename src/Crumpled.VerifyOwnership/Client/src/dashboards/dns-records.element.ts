@@ -199,13 +199,8 @@ export class CrumpledDnsRecordsElement extends UmbElementMixin(LitElement) {
               @change=${(e: Event) => this.#selectProvider((e.target as UUISelectElement).value as string)}
             ></uui-select>`
           : nothing}
-        ${this._zones.length
-          ? html`<uui-select
-              label="Domain"
-              .options=${this._zones.map((z) => ({ name: z.name, value: z.id, selected: z.id === this._zoneId }))}
-              @change=${(e: Event) => this.#selectZone((e.target as UUISelectElement).value as string)}
-            ></uui-select>`
-          : nothing}
+        ${this.#renderZone()}
+        ${configured.length === 1 ? html`<span class="note">DNS by ${configured[0].displayName}</span>` : nothing}
       </div>
 
       ${this._error ? html`<p class="error">${this._error}</p>` : nothing}
@@ -215,6 +210,21 @@ export class CrumpledDnsRecordsElement extends UmbElementMixin(LitElement) {
         : nothing}
       ${this._zoneId ? this.#renderRecords() : nothing}
     `;
+  }
+
+  // A drop-down is only worth showing when there is a choice to make.
+  #renderZone() {
+    if (this._zones.length === 1) {
+      return html`<strong>${this._zones[0].name}</strong>`;
+    }
+
+    return this._zones.length
+      ? html`<uui-select
+          label="Domain"
+          .options=${this._zones.map((z) => ({ name: z.name, value: z.id, selected: z.id === this._zoneId }))}
+          @change=${(e: Event) => this.#selectZone((e.target as UUISelectElement).value as string)}
+        ></uui-select>`
+      : nothing;
   }
 
   #renderRecords() {
@@ -252,6 +262,7 @@ export class CrumpledDnsRecordsElement extends UmbElementMixin(LitElement) {
         display: flex;
         gap: var(--uui-size-space-3);
         margin-top: var(--uui-size-space-4);
+        align-items: center;
       }
 
       uui-input {
