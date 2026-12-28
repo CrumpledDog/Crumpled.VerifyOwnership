@@ -18,8 +18,10 @@ any time, without a redeploy.
 ## Installation
 
 ```bash
-dotnet add package Crumpled.VerifyOwnership
+dotnet add package Crumpled.VerifyOwnership --version "1.*"
 ```
+
+That is for Umbraco 17, the current LTS. Use `2.*` for Umbraco 18 or `3.*` for Umbraco 19.
 
 Configure under `Crumpled:VerifyOwnership` in `appsettings.json` (optional - entries can also be managed
 entirely from the backoffice panel, which is seeded from this list the first time it runs):
