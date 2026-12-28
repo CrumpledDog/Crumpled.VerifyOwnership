@@ -168,8 +168,7 @@ jobs:
       with:
         dotnet-version: ${{ env.DOTNET_VERSION }}
 
-    # Temporary: the DNS contract package is only on GitHub Packages while it is a prerelease. Remove this, the
-    # packages permission and the source mapping entry once a beta or stable version is on nuget.org.
+    # Alphas of the DNS contract package are only on GitHub Packages; stable versions are there and on nuget.org.
     - name: Add GitHub Packages Source
       run: dotnet nuget add source --username USERNAME --password ${{ secrets.GITHUB_TOKEN }} --store-password-in-clear-text --name crumpled-github "https://nuget.pkg.github.com/CrumpledDog/index.json"
 
@@ -361,8 +360,7 @@ jobs:
       with:
         dotnet-version: ${{ env.DOTNET_VERSION }}
 
-    # Temporary: the DNS contract package is only on GitHub Packages while it is a prerelease. Remove this, the
-    # packages permission and the source mapping entry once a beta or stable version is on nuget.org.
+    # Alphas of the DNS contract package are only on GitHub Packages; stable versions are there and on nuget.org.
     - name: Add GitHub Packages Source
       run: dotnet nuget add source --username USERNAME --password ${{ secrets.GITHUB_TOKEN }} --store-password-in-clear-text --name crumpled-github "https://nuget.pkg.github.com/CrumpledDog/index.json"
 
@@ -408,8 +406,9 @@ jobs:
             </packageSource>
             <packageSource key="nuget.org">
               <package pattern="*" />
+              <package pattern="Crumpled.VerifyOwnership.Dns.*" />
             </packageSource>
-            <!-- released from its own repository; the longer pattern wins over LocalPackages' -->
+            <!-- released from its own repository to both feeds; the longer pattern wins over LocalPackages' -->
             <packageSource key="crumpled-github">
               <package pattern="Crumpled.VerifyOwnership.Dns.*" />
             </packageSource>
