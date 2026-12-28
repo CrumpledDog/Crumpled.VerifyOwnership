@@ -15,6 +15,9 @@ env:
     10.0.x
     11.0.x
   PACKABLE_PROJECTS: "src/Crumpled.VerifyOwnership/Crumpled.VerifyOwnership.csproj"
+  # The line for the current Umbraco LTS: only its stable releases are marked "Latest" on GitHub, whatever the
+  # version numbers of the other lines. Change it when the next LTS line takes over.
+  LTS_RELEASE_BRANCH: "release/v1"
 
 on:
   workflow_dispatch:
@@ -603,6 +606,7 @@ jobs:
         name: v${{ needs.setup.outputs.semver }}
         body_path: release_body.md
         prerelease: ${{ contains(needs.setup.outputs.semver, '-') }}
+        make_latest: ${{ github.ref_name == env.LTS_RELEASE_BRANCH && !contains(needs.setup.outputs.semver, '-') }}
 
     - name: Make merge script executable
       if: ${{ startsWith(github.ref, 'refs/heads/release/') || startsWith(github.ref, 'refs/heads/beta/') }}
