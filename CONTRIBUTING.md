@@ -98,6 +98,8 @@ Then check CI on all three. `release/v2` and `release/v3` are promoted from thei
 that release (the same way `release/v1` is from `develop/v1`). Workflow files are shared across the lines (not
 `merge=ours`), so edit them on `develop/v1` and keep them working for every Umbraco major.
 
+Only stable releases of the Umbraco LTS line are marked "Latest" on GitHub (`LTS_RELEASE_BRANCH` in `release.yml`).
+
 Switching between the lines with a plain `git checkout` in one working copy leaves stale
 artifacts behind: `node_modules` installed against the wrong `@umbraco-cms/backoffice` version, `bin`/`obj`
 build output from the other major, and a local runtime database migrated by the wrong Umbraco major. A
